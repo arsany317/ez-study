@@ -4,6 +4,7 @@ import 'file_helpers.dart';
 import 'student_assignment_screen.dart';
 import 'quiz_result_screen.dart';
 import 'quiz_take_screen.dart';
+import 'study_tools_bar.dart';
 
 class StudentCourseScreen extends StatelessWidget {
   final Course course;
@@ -231,6 +232,7 @@ class StudentCourseScreen extends StatelessWidget {
                 _quizzesTab(context),
               ],
             ),
+            bottomNavigationBar: const StudyToolsBar(),
           );
         },
       ),

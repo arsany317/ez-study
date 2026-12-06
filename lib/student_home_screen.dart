@@ -5,6 +5,7 @@ import 'file_helpers.dart';
 import 'profile_screen.dart';
 import 'student_course_screen.dart';
 import 'user_store.dart';
+import 'study_tools_bar.dart';
 
 class StudentHomeScreen extends StatelessWidget {
   const StudentHomeScreen({super.key});
@@ -168,6 +169,7 @@ class StudentHomeScreen extends StatelessWidget {
               label: const Text('Join a course'),
               onPressed: () => _joinCourse(context, me),
             ),
+            bottomNavigationBar: const StudyToolsBar(),
           ),
         );
       },

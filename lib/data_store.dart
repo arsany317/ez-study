@@ -315,6 +315,10 @@ class DataStore extends ChangeNotifier {
   int _nextId = 100;
   String _id() => '${_nextId++}';
 
+  /// Used when the saved data is restored, so new ids never collide.
+  int get nextIdCounter => _nextId;
+  set nextIdCounter(int value) => _nextId = value;
+
   final List<Course> courses = [];
 
   // Fake students (they will come from real accounts later).
@@ -724,6 +728,12 @@ class DataStore extends ChangeNotifier {
     final s = Student(id: 's${allStudents.length + 1}', name: name, email: email, grade: 1);
     allStudents.add(s);
     return s;
+  }
+
+  /// Sets the grade of a student (used when a student signs up).
+  void setStudentGrade(Student student, int grade) {
+    student.grade = grade;
+    notifyListeners();
   }
 
   void deleteMaterial(Course course, StudyMaterial material) {

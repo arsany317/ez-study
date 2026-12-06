@@ -1,20 +1,51 @@
 import 'package:flutter/material.dart';
+import 'app_state.dart';
+import 'home_screen.dart';
 import 'login_screen.dart';
+import 'user_store.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Read what was saved on the device before the first screen is built.
+  await loadAppState();
+  startAutoSave();
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
   @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Save right away when the app goes to the background.
+    _lifecycle = AppLifecycleListener(onPause: flushAppState);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final user = userStore.current;
     return MaterialApp(
       title: 'EZ-Study',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: const Color(0xFF4F46E5), useMaterial3: true),
-      home: const WelcomeScreen(),
+      // A saved login goes straight to the home screen of its role.
+      home: user == null
+          ? const WelcomeScreen()
+          : HomeScreen(name: user.name, role: user.role),
     );
   }
 }

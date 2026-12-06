@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'create_account_screen.dart';
 import 'forgot_password_screen.dart';
 import 'home_screen.dart';
 import 'user_store.dart';
@@ -78,6 +79,13 @@ class _LoginScreenState extends State<LoginScreen> {
         const SnackBar(content: Text('Password updated. Log in with your new password.')),
       );
     }
+  }
+
+  Future<void> _createAccount() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => CreateAccountScreen(role: widget.role)),
+    );
   }
 
   @override
@@ -166,7 +174,18 @@ class _LoginScreenState extends State<LoginScreen> {
                           : const Text('Log in'),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text('New to EZ-Study?'),
+                      TextButton(
+                        onPressed: _loading ? null : _createAccount,
+                        child: const Text('Create account'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
@@ -174,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      'Demo account\n${demo.email}\n${demo.password}\nPhone: ${demo.phone}',
+                      'Demo account\n${demo.email}\n${UserStore.demoPassword}\nPhone: ${demo.phone}',
                       textAlign: TextAlign.center,
                     ),
                   ),

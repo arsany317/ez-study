@@ -6,8 +6,8 @@ import 'storage.dart';
 import 'study_tools_store.dart';
 import 'user_store.dart';
 
-const _usersKey = 'ez.users';
-const _dataKey = 'ez.data';
+const _usersKey = 'ez.users.v2';
+const _dataKey = 'ez.data.v2';
 const _toolsKey = 'ez.tools';
 
 /// Reads what was saved on the device. Called once at startup, before the

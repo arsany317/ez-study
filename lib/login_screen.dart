@@ -90,8 +90,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final demo = userStore.users.firstWhere((u) => u.role == widget.role);
-
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(
@@ -184,18 +182,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: const Text('Create account'),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      'Demo account\n${demo.email}\n${UserStore.demoPassword}\nPhone: ${demo.phone}',
-                      textAlign: TextAlign.center,
-                    ),
                   ),
                 ],
               ),

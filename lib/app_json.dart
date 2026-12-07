@@ -27,20 +27,20 @@ DateTime? _date(Object? raw) {
 // ------------------------------------------------------------------ users
 
 Map<String, dynamic> userStoreToJson() => {
-      'current': userStore.current?.email ?? '',
-      'users': [
-        for (final u in userStore.users)
-          {
-            'email': u.email,
-            'phone': u.phone,
-            'name': u.name,
-            'role': u.role,
-            'photoPath': u.photoPath,
-            'salt': u.salt,
-            'passwordHash': u.passwordHash,
-          }
-      ],
-    };
+  'current': userStore.current?.email ?? '',
+  'users': [
+    for (final u in userStore.users)
+      {
+        'email': u.email,
+        'phone': u.phone,
+        'name': u.name,
+        'role': u.role,
+        'photoPath': u.photoPath,
+        'salt': u.salt,
+        'passwordHash': u.passwordHash,
+      }
+  ],
+};
 
 void userStoreFromJson(Map<String, dynamic> json) {
   final restored = <AppUser>[];
@@ -79,110 +79,111 @@ void userStoreFromJson(Map<String, dynamic> json) {
 // ------------------------------------------------------------------ courses
 
 Map<String, dynamic> dataStoreToJson() => {
-      'nextId': store.nextIdCounter,
-      'students': [
-        for (final s in store.allStudents)
-          {
-            'id': s.id,
-            'name': s.name,
-            'email': s.email,
-            'grade': s.grade,
-            'failedCourseIds': s.failedCourseIds.toList(),
-          }
-      ],
-      'courses': [
-        for (final c in store.courses)
-          {
-            'id': c.id,
-            'title': c.title,
-            'code': c.code,
-            'grade': c.grade,
-            'term': c.term.index,
-            'studentIds': [for (final s in c.students) s.id],
-            'materials': [
-              for (final m in c.materials)
-                {
-                  'id': m.id,
-                  'title': m.title,
-                  'kind': m.kind.index,
-                  'link': m.link,
-                  'filePath': m.filePath,
-                  'fileName': m.fileName,
-                  'fileSize': m.fileSize,
-                  'addedAt': m.addedAt.toIso8601String(),
-                  'viewedBy': m.viewedBy.toList(),
-                }
-            ],
-            'assignments': [
-              for (final a in c.assignments)
-                {
-                  'id': a.id,
-                  'title': a.title,
-                  'description': a.description,
-                  'dueDate': a.dueDate.toIso8601String(),
-                  'maxGrade': a.maxGrade,
-                  'createdAt': a.createdAt.toIso8601String(),
-                  'submissions': {
-                    for (final e in a.submissions.entries)
-                      e.key: {
-                        'studentId': e.value.studentId,
-                        'fileName': e.value.fileName,
-                        'filePath': e.value.filePath,
-                        'fileSize': e.value.fileSize,
-                        'fileHash': e.value.fileHash,
-                        'submittedAt': e.value.submittedAt.toIso8601String(),
-                        'grade': e.value.grade,
-                        'feedback': e.value.feedback,
-                        'gradedAt': e.value.gradedAt?.toIso8601String(),
-                      }
-                  },
-                  'alerts': [
-                    for (final al in a.alerts)
-                      {
-                        'attemptStudentId': al.attemptStudentId,
-                        'originalStudentId': al.originalStudentId,
-                        'fileName': al.fileName,
-                        'fileHash': al.fileHash,
-                        'time': al.time.toIso8601String(),
-                      }
-                  ],
-                }
-            ],
-            'quizzes': [
-              for (final q in c.quizzes)
-                {
-                  'id': q.id,
-                  'title': q.title,
-                  'timeLimitMinutes': q.timeLimitMinutes,
-                  'showAnswers': q.showAnswers,
-                  'published': q.published,
-                  'dueDate': q.dueDate.toIso8601String(),
-                  'createdAt': q.createdAt.toIso8601String(),
-                  'questions': [
-                    for (final qq in q.questions)
-                      {
-                        'id': qq.id,
-                        'text': qq.text,
-                        'choices': qq.choices,
-                        'correctIndex': qq.correctIndex,
-                      }
-                  ],
-                  'attempts': {
-                    for (final e in q.attempts.entries)
-                      e.key: {
-                        'studentId': e.value.studentId,
-                        'answers': e.value.answers,
-                        'score': e.value.score,
-                        'total': e.value.total,
-                        'timedOut': e.value.timedOut,
-                        'submittedAt': e.value.submittedAt.toIso8601String(),
-                      }
-                  },
-                }
-            ],
-          }
-      ],
-    };
+  'nextId': store.nextIdCounter,
+  'students': [
+    for (final s in store.allStudents)
+      {
+        'id': s.id,
+        'name': s.name,
+        'email': s.email,
+        'grade': s.grade,
+        'failedCourseIds': s.failedCourseIds.toList(),
+      }
+  ],
+  'courses': [
+    for (final c in store.courses)
+      {
+        'id': c.id,
+        'title': c.title,
+        'code': c.code,
+        'grade': c.grade,
+        'term': c.term.index,
+        'owner': c.owner,
+        'studentIds': [for (final s in c.students) s.id],
+        'materials': [
+          for (final m in c.materials)
+            {
+              'id': m.id,
+              'title': m.title,
+              'kind': m.kind.index,
+              'link': m.link,
+              'filePath': m.filePath,
+              'fileName': m.fileName,
+              'fileSize': m.fileSize,
+              'addedAt': m.addedAt.toIso8601String(),
+              'viewedBy': m.viewedBy.toList(),
+            }
+        ],
+        'assignments': [
+          for (final a in c.assignments)
+            {
+              'id': a.id,
+              'title': a.title,
+              'description': a.description,
+              'dueDate': a.dueDate.toIso8601String(),
+              'maxGrade': a.maxGrade,
+              'createdAt': a.createdAt.toIso8601String(),
+              'submissions': {
+                for (final e in a.submissions.entries)
+                  e.key: {
+                    'studentId': e.value.studentId,
+                    'fileName': e.value.fileName,
+                    'filePath': e.value.filePath,
+                    'fileSize': e.value.fileSize,
+                    'fileHash': e.value.fileHash,
+                    'submittedAt': e.value.submittedAt.toIso8601String(),
+                    'grade': e.value.grade,
+                    'feedback': e.value.feedback,
+                    'gradedAt': e.value.gradedAt?.toIso8601String(),
+                  }
+              },
+              'alerts': [
+                for (final al in a.alerts)
+                  {
+                    'attemptStudentId': al.attemptStudentId,
+                    'originalStudentId': al.originalStudentId,
+                    'fileName': al.fileName,
+                    'fileHash': al.fileHash,
+                    'time': al.time.toIso8601String(),
+                  }
+              ],
+            }
+        ],
+        'quizzes': [
+          for (final q in c.quizzes)
+            {
+              'id': q.id,
+              'title': q.title,
+              'timeLimitMinutes': q.timeLimitMinutes,
+              'showAnswers': q.showAnswers,
+              'published': q.published,
+              'dueDate': q.dueDate.toIso8601String(),
+              'createdAt': q.createdAt.toIso8601String(),
+              'questions': [
+                for (final qq in q.questions)
+                  {
+                    'id': qq.id,
+                    'text': qq.text,
+                    'choices': qq.choices,
+                    'correctIndex': qq.correctIndex,
+                  }
+              ],
+              'attempts': {
+                for (final e in q.attempts.entries)
+                  e.key: {
+                    'studentId': e.value.studentId,
+                    'answers': e.value.answers,
+                    'score': e.value.score,
+                    'total': e.value.total,
+                    'timedOut': e.value.timedOut,
+                    'submittedAt': e.value.submittedAt.toIso8601String(),
+                  }
+              },
+            }
+        ],
+      }
+  ],
+};
 
 void dataStoreFromJson(Map<String, dynamic> json) {
   final students = <Student>[];
@@ -215,6 +216,7 @@ void dataStoreFromJson(Map<String, dynamic> json) {
       code: _s(m['code']),
       grade: _i(m['grade']),
       term: Term.values[_i(m['term']).clamp(0, Term.values.length - 1).toInt()],
+      owner: _s(m['owner']),
     );
 
     for (final sid in _l(m['studentIds'])) {
@@ -345,29 +347,29 @@ void dataStoreFromJson(Map<String, dynamic> json) {
 // -------------------------------------------------------------- study tools
 
 Map<String, dynamic> studyToolsToJson() => {
-      'nextId': studyTools.nextIdCounter,
-      'todos': [
-        for (final t in studyTools.todos)
-          {'id': t.id, 'text': t.text, 'done': t.done}
-      ],
-      'notes': [
-        for (final n in studyTools.notes)
-          {'id': n.id, 'text': n.text, 'color': n.color.toARGB32()}
-      ],
-      'strokes': [
-        for (final s in studyTools.strokes)
-          {
-            'color': s.color.toARGB32(),
-            'width': s.width,
-            'points': [
-              for (final p in s.points) [p.dx, p.dy]
-            ],
-          }
-      ],
-      'laps': [for (final l in studyTools.laps) l.inMilliseconds],
-      'stopwatchMs': studyTools.elapsed.inMilliseconds,
-      'stopwatchRunning': studyTools.running,
-    };
+  'nextId': studyTools.nextIdCounter,
+  'todos': [
+    for (final t in studyTools.todos)
+      {'id': t.id, 'text': t.text, 'done': t.done}
+  ],
+  'notes': [
+    for (final n in studyTools.notes)
+      {'id': n.id, 'text': n.text, 'color': n.color.toARGB32()}
+  ],
+  'strokes': [
+    for (final s in studyTools.strokes)
+      {
+        'color': s.color.toARGB32(),
+        'width': s.width,
+        'points': [
+          for (final p in s.points) [p.dx, p.dy]
+        ],
+      }
+  ],
+  'laps': [for (final l in studyTools.laps) l.inMilliseconds],
+  'stopwatchMs': studyTools.elapsed.inMilliseconds,
+  'stopwatchRunning': studyTools.running,
+};
 
 void studyToolsFromJson(Map<String, dynamic> json) {
   final todos = <TodoItem>[];

@@ -89,25 +89,8 @@ enum CodeResult { ok, wrong, expired, locked }
 
 /// Temporary accounts. They are saved on the device for now.
 class UserStore extends ChangeNotifier {
-  /// The password of the two demo accounts (shown on the login screen).
-  static const demoPassword = '12345678';
-
-  final List<AppUser> users = [
-    AppUser(
-      email: 'professor@ez.com',
-      phone: '01012345678',
-      password: demoPassword,
-      name: 'Prof. Ahmed',
-      role: 'professor',
-    ),
-    AppUser(
-      email: 'student@ez.com',
-      phone: '01123456789',
-      password: demoPassword,
-      name: 'Sara Ali',
-      role: 'student',
-    ),
-  ];
+  /// Every account on this device. Empty until someone registers.
+  final List<AppUser> users = [];
 
   AppUser? current; // the logged-in user
 

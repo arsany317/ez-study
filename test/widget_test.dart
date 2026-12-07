@@ -10,6 +10,6 @@ void main() {
     // Verify that our app title/welcome screen text exists.
     expect(find.text('EZ-Study'), findsOneWidget);
     expect(find.text("I'm a Student"), findsOneWidget);
-    expect(find.text("I'm a Doctor"), findsOneWidget);
+    expect(find.text("I'm a Professor"), findsOneWidget);
   });
 }

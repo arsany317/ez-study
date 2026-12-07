@@ -272,6 +272,11 @@ class Course {
   final String code; // students will use this to join later
   final int grade; // 1 = first grade, 2 = second grade, ...
   final Term term;
+
+  /// Email of the professor who owns this course. A professor only sees the
+  /// courses they created; the demo courses belong to the demo professor.
+  final String owner;
+
   final List<StudyMaterial> materials = [];
   final List<Student> students = []; // enrolled students
   final List<Assignment> assignments = [];
@@ -283,6 +288,7 @@ class Course {
     required this.code,
     required this.grade,
     required this.term,
+    this.owner = '',
   });
 
   String get gradeLabel => gradeNames[grade - 1];
@@ -321,121 +327,9 @@ class DataStore extends ChangeNotifier {
 
   final List<Course> courses = [];
 
-  // Fake students (they will come from real accounts later).
-  final List<Student> allStudents = [
-    Student(id: 's1', name: 'Omar Hassan', email: 'omar@ez.com', grade: 1),
-    Student(id: 's2', name: 'Sara Ali', email: 'student@ez.com', grade: 2),
-    Student(id: 's3', name: 'Youssef Adel', email: 'youssef@ez.com', grade: 1),
-    Student(id: 's4', name: 'Mona Khaled', email: 'mona@ez.com', grade: 1),
-    Student(id: 's5', name: 'Ahmed Samir', email: 'ahmed@ez.com', grade: 2),
-    Student(id: 's6', name: 'Nour Ibrahim', email: 'nour@ez.com', grade: 3),
-    Student(id: 's7', name: 'Hana Mostafa', email: 'hana@ez.com', grade: 3),
-    Student(id: 's8', name: 'Karim Tarek', email: 'karim@ez.com', grade: 3),
-  ];
-
-  DataStore() {
-    final s = allStudents;
-
-    // ---- First grade course
-    final prog = Course(
-        id: _id(), title: 'Programming 1', code: 'PR101', grade: 1, term: Term.first);
-    final progNotes = StudyMaterial(
-        id: _id(),
-        title: 'Intro to Programming',
-        kind: MaterialKind.notes,
-        link: 'https://en.wikipedia.org/wiki/Computer_programming');
-    prog.materials.add(progNotes);
-    // Omar, Youssef, Mona are in first grade.
-    // Sara is in second grade but failed this course, so she can still study it.
-    s[1].failedCourseIds.add(prog.id);
-    prog.students.addAll([s[0], s[2], s[3], s[1]]);
-    progNotes.viewedBy.addAll([s[0].id, s[1].id, s[3].id]);
-
-    // ---- Second grade course
-    final ds = Course(
-        id: _id(), title: 'Data Structures', code: 'DS201', grade: 2, term: Term.first);
-    final dsPdf = StudyMaterial(
-        id: _id(),
-        title: 'Lecture 1: Arrays and Lists',
-        kind: MaterialKind.pdf,
-        link: 'https://en.wikipedia.org/wiki/Array_(data_structure)');
-    final dsVideo = StudyMaterial(
-        id: _id(), title: 'Lecture 2: Stacks and Queues', kind: MaterialKind.video);
-    ds.materials.addAll([dsPdf, dsVideo]);
-    // Sara and Ahmed are in second grade.
-    // Nour is in third grade but failed this course.
-    s[5].failedCourseIds.add(ds.id);
-    ds.students.addAll([s[1], s[4], s[5]]);
-    dsPdf.viewedBy.addAll([s[1].id, s[4].id, s[5].id]);
-    dsVideo.viewedBy.addAll([s[1].id]);
-
-    // ---- Third grade course
-    final db = Course(
-        id: _id(), title: 'Databases', code: 'DB302', grade: 3, term: Term.second);
-    final dbSlides =
-    StudyMaterial(
-        id: _id(),
-        title: 'Intro to SQL',
-        kind: MaterialKind.slides,
-        link: 'https://en.wikipedia.org/wiki/SQL');
-    db.materials.add(dbSlides);
-    db.students.addAll([s[5], s[6], s[7]]);
-    dbSlides.viewedBy.addAll([s[6].id]);
-
-    prog.assignments.add(Assignment(
-      id: _id(),
-      title: 'Assignment 1: Hello World',
-      description: 'Write a program that prints "Hello World" and your name. '
-          'Upload a PDF with the code and a screenshot of the output.',
-      dueDate: DateTime.now().add(const Duration(days: 3)),
-      maxGrade: 10,
-    ));
-    ds.assignments.add(Assignment(
-      id: _id(),
-      title: 'Assignment 1: Implement a Stack',
-      description: 'Implement a stack using an array. Include push, pop and peek. '
-          'Upload your solution as a PDF, a DOCX or a photo of your handwritten work.',
-      dueDate: DateTime.now().add(const Duration(days: 7)),
-      maxGrade: 20,
-    ));
-
-    final quiz = Quiz(
-      id: _id(),
-      title: 'Quiz 1: Stacks and Queues',
-      timeLimitMinutes: 10,
-      published: true,
-      dueDate: DateTime.now().add(const Duration(days: 7)),
-    );
-    quiz.questions.addAll([
-      QuizQuestion(
-        id: _id(),
-        text: 'Which principle does a stack follow?',
-        choices: ['FIFO', 'LIFO', 'Random access', 'Priority order'],
-        correctIndex: 1,
-      ),
-      QuizQuestion(
-        id: _id(),
-        text: 'Which operation removes the top element of a stack?',
-        choices: ['push', 'peek', 'pop', 'insert'],
-        correctIndex: 2,
-      ),
-      QuizQuestion(
-        id: _id(),
-        text: 'Which principle does a queue follow?',
-        choices: ['LIFO', 'FIFO', 'Random', 'Sorted'],
-        correctIndex: 1,
-      ),
-      QuizQuestion(
-        id: _id(),
-        text: 'What is the time complexity of pop on an array-based stack?',
-        choices: ['O(1)', 'O(n)', 'O(log n)', 'O(n^2)'],
-        correctIndex: 0,
-      ),
-    ]);
-    ds.quizzes.add(quiz);
-
-    courses.addAll([prog, ds, db]);
-  }
+  // Student records, created when a student account logs in or joins a course.
+  // Empty on a fresh install.
+  final List<Student> allStudents = [];
 
   String _generateCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -443,13 +337,14 @@ class DataStore extends ChangeNotifier {
     return List.generate(6, (_) => chars[r.nextInt(chars.length)]).join();
   }
 
-  void addCourse(String title, int grade, Term term) {
+  void addCourse(String title, int grade, Term term, {required String owner}) {
     courses.add(Course(
       id: _id(),
       title: title,
       code: _generateCode(),
       grade: grade,
       term: term,
+      owner: owner,
     ));
     notifyListeners();
   }

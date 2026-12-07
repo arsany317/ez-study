@@ -86,7 +86,10 @@ class _ProfessorHomeScreenState extends State<ProfessorHomeScreen> {
       ),
     );
 
-    if (result != null) store.addCourse(result.$1, result.$2, result.$3);
+    if (result != null) {
+      store.addCourse(result.$1, result.$2, result.$3,
+          owner: userStore.current?.email ?? '');
+    }
   }
 
   Future<void> _deleteCourse(Course course) async {
@@ -134,7 +137,8 @@ class _ProfessorHomeScreenState extends State<ProfessorHomeScreen> {
     return ListenableBuilder(
       listenable: store,
       builder: (context, _) {
-        final all = store.courses;
+        final me = userStore.current?.email ?? '';
+        final all = store.courses.where((c) => c.owner == me).toList();
         final courses = all
             .where((c) =>
         (_grade == null || c.grade == _grade) &&
@@ -192,66 +196,69 @@ class _ProfessorHomeScreenState extends State<ProfessorHomeScreen> {
                       style: Theme.of(context).textTheme.titleLarge),
                 ),
 
-                // Grade filter
-                _filterRow('Grade', [
-                  ChoiceChip(
-                    label: const Text('All'),
-                    selected: _grade == null,
-                    onSelected: (_) => setState(() => _grade = null),
-                  ),
-                  for (var i = 0; i < gradeNames.length; i++)
+                if (all.isNotEmpty) ...[
+                  // Grade filter
+                  _filterRow('Grade', [
                     ChoiceChip(
-                      label: Text(gradeNames[i]),
-                      selected: _grade == i + 1,
-                      onSelected: (_) => setState(() => _grade = i + 1),
+                      label: const Text('All'),
+                      selected: _grade == null,
+                      onSelected: (_) => setState(() => _grade = null),
                     ),
-                ]),
-
-                // Term filter
-                _filterRow('Term', [
-                  ChoiceChip(
-                    label: const Text('All'),
-                    selected: _term == null,
-                    onSelected: (_) => setState(() => _term = null),
-                  ),
-                  for (final t in Term.values)
-                    ChoiceChip(
-                      label: Text(t.label),
-                      selected: _term == t,
-                      onSelected: (_) => setState(() => _term = t),
-                    ),
-                ]),
-
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 12, 4),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Showing ${courses.length} of ${all.length} course(s)  •  '
-                              '$studentCount student(s)',
-                        ),
+                    for (var i = 0; i < gradeNames.length; i++)
+                      ChoiceChip(
+                        label: Text(gradeNames[i]),
+                        selected: _grade == i + 1,
+                        onSelected: (_) => setState(() => _grade = i + 1),
                       ),
-                      if (_filtering)
-                        TextButton(
-                          onPressed: () => setState(() {
-                            _grade = null;
-                            _term = null;
-                          }),
-                          child: const Text('Clear filters'),
+                  ]),
+
+                  // Term filter
+                  _filterRow('Term', [
+                    ChoiceChip(
+                      label: const Text('All'),
+                      selected: _term == null,
+                      onSelected: (_) => setState(() => _term = null),
+                    ),
+                    for (final t in Term.values)
+                      ChoiceChip(
+                        label: Text(t.label),
+                        selected: _term == t,
+                        onSelected: (_) => setState(() => _term = t),
+                      ),
+                  ]),
+
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 12, 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Showing ${courses.length} of ${all.length} course(s)  •  '
+                                '$studentCount student(s)',
+                          ),
                         ),
-                    ],
+                        if (_filtering)
+                          TextButton(
+                            onPressed: () => setState(() {
+                              _grade = null;
+                              _term = null;
+                            }),
+                            child: const Text('Clear filters'),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
 
                 Expanded(
                   child: courses.isEmpty
-                      ? Center(
-                    child: Text(
-                      all.isEmpty
-                          ? 'No courses yet. Tap "New course" to start.'
-                          : 'No courses match this filter.',
-                    ),
+                      ? _EmptyCourses(
+                    hasAnyCourse: all.isNotEmpty,
+                    onAdd: _addCourse,
+                    onClearFilters: () => setState(() {
+                      _grade = null;
+                      _term = null;
+                    }),
                   )
                       : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 90),
@@ -295,6 +302,65 @@ class _ProfessorHomeScreenState extends State<ProfessorHomeScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Shown when the list is empty: a new professor has no courses at all, while
+/// an existing one may just be filtering them all out.
+class _EmptyCourses extends StatelessWidget {
+  final bool hasAnyCourse;
+  final VoidCallback onAdd;
+  final VoidCallback onClearFilters;
+
+  const _EmptyCourses({
+    required this.hasAnyCourse,
+    required this.onAdd,
+    required this.onClearFilters,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (hasAnyCourse) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('No courses match this filter.'),
+            const SizedBox(height: 8),
+            TextButton(onPressed: onClearFilters, child: const Text('Clear filters')),
+          ],
+        ),
+      );
+    }
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.menu_book_outlined,
+              size: 64,
+              color: Theme.of(context).colorScheme.outline,
+            ),
+            const SizedBox(height: 16),
+            Text('No courses yet', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            const Text(
+              'Your courses will show up here. Create the first one to get started.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add),
+              label: const Text('Create your first course'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
